@@ -39,6 +39,7 @@ class Platform:
     max_hashtags: int
     style: str
 
+
 PLATFORMS = {
     "instagram": Platform("instagram", 300, 4, "Energetic, 1-3 short sentences, up to 2 emojis, end with a question to fans."),
     "tiktok": Platform("tiktok", 150, 3, "Very short and punchy. One emoji maximum."),

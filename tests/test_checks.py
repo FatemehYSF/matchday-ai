@@ -50,8 +50,8 @@ def test_banned_word_fails():
 
 
 def test_short_caption_passes():
-    draft = CaptionDraft(caption="Ajax 2-1 PSV", hashtags=["#Ajax"])   # 1. put in: a SHORT caption
-    assert check_length(draft, PLATFORMS["tiktok"]).passed            # 3. check: it must PASS
+    draft = CaptionDraft(caption="Ajax 2-1 PSV", hashtags=["#Ajax"])
+    assert check_length(draft, PLATFORMS["tiktok"]).passed
 
 
 def test_long_caption_fails():
