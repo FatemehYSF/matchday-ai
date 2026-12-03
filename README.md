@@ -1,5 +1,9 @@
 # ⚽ Matchday AI
 
+[![Tests](https://github.com/FatemehYSF/matchday-ai/actions/workflows/tests.yml/badge.svg)](https://github.com/FatemehYSF/matchday-ai/actions/workflows/tests.yml)
+![Python](https://img.shields.io/badge/python-3.10%2B-blue)
+![License](https://img.shields.io/badge/license-MIT-green)
+
 **An AI caption pipeline for football matches that checks its own work.**
 
 Matchday AI takes football results, writes social media captions for Instagram, TikTok and X, and checks every caption for mistakes before it is accepted. If a caption fails a check, the writer gets feedback and tries again. Every attempt is saved in a database. Each match also gets a ready-to-post image card.
@@ -290,20 +294,20 @@ source .venv/bin/activate
 ### Step 4: Install the packages (one time only)
 
 ```bash
-pip install pydantic pillow pytest anthropic
+pip install -e ".[dev]"
 ```
 
-🟢 This downloads the four tools the project uses.
-🔵 `pydantic` handles data models and validation, `pillow` draws the images, `pytest` runs the tests, and `anthropic` is the official library for the Claude API.
+🟢 This installs the project and the tools it uses.
+🔵 The dependencies are listed in `pyproject.toml`: `pydantic` handles data models and validation, `pillow` draws the images, and `anthropic` is the official library for the Claude API. The `[dev]` extra adds `pytest`, `flake8` and `mypy`. `-e` (editable) means your code changes work right away, without installing again.
 
 ### Step 5: Run the pipeline
 
 ```bash
-PYTHONPATH=src python -m matchday
+matchday
 ```
 
 🟢 This starts the project. You'll see the writer make mistakes, get feedback and fix them, and a small report appears at the end.
-🔵 The code lives in `src/matchday/`, so `PYTHONPATH=src` tells Python where to find the `matchday` package. `-m matchday` runs `src/matchday/__main__.py`, which calls `run_pipeline()`.
+🔵 `matchday` is a command defined under `[project.scripts]` in `pyproject.toml`. It calls `run_pipeline()` in `src/matchday/pipeline.py`. `python -m matchday` does the same thing.
 
 Without an API key, this uses the free `MockWriter`. The first line of the output tells you which writer is running.
 
@@ -345,8 +349,8 @@ sqlite3 output/matchday.db "SELECT match_id, platform, attempt, passed, caption 
 pytest
 ```
 
-🟢 This automatically checks that the checker works correctly. You should see `8 passed`.
-🔵 pytest finds `tests/test_checks.py` (configured in `pyproject.toml`) and runs one or more unit tests per check function.
+🟢 This automatically checks that the checker works correctly. You should see `13 passed`.
+🔵 pytest finds the `tests/` folder (configured in `pyproject.toml`). `test_checks.py` has unit tests for every check, and `test_pipeline.py` tests the feedback loop and the database with fake writers. The same tests, plus flake8 and mypy, run on GitHub Actions on every push.
 
 ### Try it yourself ✏️
 
@@ -358,7 +362,7 @@ pytest
 
 | You see | Fix |
 |---|---|
-| `No module named matchday` | You forgot `PYTHONPATH=src`, or you are not in the project folder |
+| `No module named matchday` / `command not found: matchday` | The project isn't installed in this environment: run Step 3, then Step 4 |
 | `No module named pydantic` / `PIL` / `pytest` | The virtual environment is off: run Step 3, then Step 4 |
 | `command not found: python` | Use `python3`, or turn on the virtual environment first |
 | Red errors in VS Code, but `pytest` passes | Old mypy processes may still be running: run `pkill -f dmypy`, then quit VS Code with Cmd+Q and reopen it (see challenge 6) |
@@ -373,6 +377,8 @@ pytest
 matchday-ai/
 ├── data/
 │   └── matches.json        # sample match results
+├── .github/workflows/
+│   └── tests.yml           # GitHub Actions: flake8, mypy and pytest on every push
 ├── src/matchday/
 │   ├── __main__.py         # entry point: python -m matchday
 │   ├── models.py           # Pydantic models: Match, Goal, CaptionDraft, Platform
@@ -382,14 +388,15 @@ matchday-ai/
 │   ├── db.py               # SQLite tables and the SQL report
 │   └── graphics.py         # match card image with Pillow
 └── tests/
-    └── test_checks.py      # pytest tests for every check
+    ├── test_checks.py      # pytest tests for every check
+    └── test_pipeline.py    # tests for the feedback loop and database
 ```
 
 ## Next steps
 
 - [x] Replace `MockWriter` with a real LLM (the Claude API) using the same prompts
 - [ ] Add real team colours and logos to the match cards
-- [ ] Add a `requirements.txt` or `pyproject.toml` dependencies
+- [x] List the dependencies in `pyproject.toml`
 - [ ] Compare first-try pass rates across different prompts
 
 ---
