@@ -1,13 +1,13 @@
 import json
 import os
+import sqlite3
 from pathlib import Path
 
-from .checks import run_all_checks
-from .models import PLATFORMS, Match
-from .writers import ClaudeWriter, MockWriter
-
 from . import db
+from .checks import run_all_checks
 from .graphics import render_match_card
+from .models import PLATFORMS, CaptionDraft, CheckResult, Match, Platform
+from .writers import ClaudeWriter, MockWriter, Writer
 
 MAX_ATTEMPTS = 3
 
@@ -17,7 +17,13 @@ def load_matches(path: str) -> list[Match]:
     return [Match.model_validate(item) for item in raw]
 
 
-def caption_with_retries(conn, writer, match, platform, known_players):
+def caption_with_retries(
+    conn: sqlite3.Connection,
+    writer: Writer,
+    match: Match,
+    platform: Platform,
+    known_players: set[str],
+) -> tuple[CaptionDraft, list[CheckResult], int]:
     feedback: list[str] = []
     for attempt in range(1, MAX_ATTEMPTS + 1):
         draft = writer.write(match, platform, feedback)
@@ -38,7 +44,7 @@ def run_pipeline(matches_path: str = "data/matches.json") -> None:
     matches = load_matches(matches_path)
     known_players = {g.player for m in matches for g in m.goals}
     if os.environ.get("ANTHROPIC_API_KEY"):
-        writer: MockWriter | ClaudeWriter = ClaudeWriter()
+        writer: Writer = ClaudeWriter()
         print("Writer: Claude")
     else:
         writer = MockWriter()

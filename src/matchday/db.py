@@ -1,6 +1,8 @@
 import sqlite3
 from pathlib import Path
 
+from .models import CaptionDraft, CheckResult
+
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS captions (
     caption_id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -27,7 +29,14 @@ def connect(path: str = "output/matchday.db") -> sqlite3.Connection:
     return conn
 
 
-def save_caption(conn, match_id, platform, attempt, draft, results) -> None:
+def save_caption(
+    conn: sqlite3.Connection,
+    match_id: str,
+    platform: str,
+    attempt: int,
+    draft: CaptionDraft,
+    results: list[CheckResult],
+) -> None:
     passed = all(r.passed for r in results)
     cur = conn.execute(
         "INSERT INTO captions (match_id, platform, attempt, caption, passed) VALUES (?, ?, ?, ?, ?)",
@@ -40,7 +49,7 @@ def save_caption(conn, match_id, platform, attempt, draft, results) -> None:
     conn.commit()
 
 
-def print_report(conn) -> None:
+def print_report(conn: sqlite3.Connection) -> None:
     print("\n=== First-try pass rate ===")
     rows = conn.execute(
         "SELECT platform, COUNT(*), SUM(passed) FROM captions WHERE attempt = 1 GROUP BY platform"

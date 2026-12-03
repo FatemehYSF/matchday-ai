@@ -1,6 +1,8 @@
 import textwrap
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
+from .models import Match
+
 SIZE = 1080
 TOP = (20, 28, 48)        # dark navy
 BOTTOM = (6, 6, 10)       # almost black
@@ -10,8 +12,11 @@ HOME = (0, 230, 118)      # green
 AWAY = (255, 77, 109)     # pink-red
 HOME_X, AWAY_X = 230, SIZE - 230
 
+Colour = tuple[int, int, int]
+Font = ImageFont.FreeTypeFont | ImageFont.ImageFont
 
-def font(size: int, heavy: bool = True):
+
+def font(size: int, heavy: bool = True) -> Font:
     # Avenir Next Condensed is on every Mac (index 8 = Heavy, 5 = Medium)
     try:
         return ImageFont.truetype("Avenir Next Condensed.ttc", size, index=8 if heavy else 5)
@@ -19,12 +24,12 @@ def font(size: int, heavy: bool = True):
         return ImageFont.load_default(size=size)
 
 
-def text_at(draw, x, y, text, fnt, fill):
+def text_at(draw: ImageDraw.ImageDraw, x: float, y: float, text: str, fnt: Font, fill: Colour) -> None:
     """Draw text centred on the point (x, y)."""
     draw.text((x, y), text, font=fnt, fill=fill, anchor="mm")
 
 
-def background():
+def background() -> Image.Image:
     # Vertical gradient: TOP colour fading into BOTTOM colour
     mask = Image.linear_gradient("L").resize((SIZE, SIZE))
     img = Image.composite(Image.new("RGB", (SIZE, SIZE), BOTTOM),
@@ -38,7 +43,7 @@ def background():
     return Image.blend(img, glow, 0.18)
 
 
-def badge(draw, x, y, team, colour):
+def badge(draw: ImageDraw.ImageDraw, x: int, y: int, team: str, colour: Colour) -> None:
     words = team.split()
     initials = (words[0][:3] if len(words) == 1 else "".join(w[0] for w in words))[:3].upper()
     draw.ellipse([x - 100, y - 100, x + 100, y + 100], fill=BOTTOM, outline=colour, width=8)
@@ -46,7 +51,7 @@ def badge(draw, x, y, team, colour):
     text_at(draw, x, y + 150, team.upper(), font(48), WHITE)
 
 
-def render_match_card(match, caption, out_path):
+def render_match_card(match: Match, caption: str, out_path: str) -> None:
     img = background()
     draw = ImageDraw.Draw(img, "RGBA")  # RGBA lets us draw see-through shapes
 

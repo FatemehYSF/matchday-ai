@@ -1,3 +1,5 @@
+from typing import Protocol
+
 from .models import CaptionDraft, Match, Platform
 
 SYSTEM_PROMPT = """You write social media captions for a football media brand \
@@ -28,6 +30,12 @@ def build_user_prompt(match: Match, platform: Platform, feedback: list[str]) -> 
         prompt += "\n\nYour previous caption failed these checks. Fix them:\n"
         prompt += "\n".join(f"- {item}" for item in feedback)
     return prompt
+
+
+class Writer(Protocol):
+    """Anything that can write a caption: the pipeline accepts any of these."""
+
+    def write(self, match: Match, platform: Platform, feedback: list[str]) -> CaptionDraft: ...
 
 
 class MockWriter:
