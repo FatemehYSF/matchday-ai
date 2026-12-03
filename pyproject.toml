@@ -1,3 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "matchday-ai"
+version = "0.1.0"
+description = "An AI caption pipeline for football matches that checks its own work."
+readme = "README.md"
+license = "MIT"
+authors = [{ name = "Fatemeh Yousefi" }]
+requires-python = ">=3.10"
+dependencies = [
+    "anthropic>=2.11",
+    "pillow>=10.1",
+    "pydantic>=2.0",
+]
+
+[project.optional-dependencies]
+dev = ["flake8", "mypy", "pytest"]
+
+[project.scripts]
+matchday = "matchday.pipeline:run_pipeline"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
 [tool.pytest.ini_options]
 pythonpath = ["src"]
 testpaths = ["tests"]
